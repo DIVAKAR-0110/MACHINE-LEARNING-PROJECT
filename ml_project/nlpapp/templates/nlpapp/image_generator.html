@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Image Generator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+#progressBar {
+  width: 0%;
+  height: 8px;
+  background-color: #6366f1;
+  border-radius: 4px;
+  transition: width 0.2s ease;
+}
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-10">
+
+<!-- Back Button -->
+<div class="w-full max-w-2xl mb-6">
+    <a href="#" onclick="window.history.back()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700">⬅ Back</a>
+</div>
+
+<div class="bg-white shadow-xl rounded-xl p-8 w-full max-w-2xl">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Generate Images with AI 🎨</h2>
+
+    <form id="generateForm" class="flex flex-col gap-3">
+        {% csrf_token %}
+        <input type="text" name="prompt" id="promptInput" placeholder="Enter your prompt..." class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none" required>
+
+        <select name="format" id="formatSelect" class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none">
+            <option value="png">PNG</option>
+            <option value="jpg">JPG</option>
+            <option value="jpeg">JPEG</option>
+        </select>
+
+        <div class="flex gap-3">
+            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">Generate</button>
+            <button type="button" id="cancelBtn" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 hidden">Cancel</button>
+        </div>
+    </form>
+
+    <div id="loader" class="mt-6 hidden">
+        <p class="text-gray-700 mb-2">Generating Image... <span id="percentText">0%</span></p>
+        <div class="w-full bg-gray-200 rounded-lg overflow-hidden">
+            <div id="progressBar"></div>
+        </div>
+    </div>
+
+    <div id="generatedImageContainer" class="mt-6 text-center"></div>
+</div>
+
+<div class="mt-10 w-full max-w-4xl">
+    <h3 class="text-xl font-semibold text-gray-700 mb-4">Your Generated Images</h3>
+    <div id="gallery" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for img in images %}
+        <div class="bg-white p-3 rounded-lg shadow-lg text-center relative">
+            <img src="{{ img.image.url }}" alt="Generated Image" class="rounded-md w-full h-40 object-cover">
+
+            <!-- Favorite Heart -->
+            <button class="favorite-btn absolute top-2 right-2 text-red-500 text-2xl" data-img-id="{{ img.id }}">
+                {% if img.is_favorite %}❤️{% else %}🤍{% endif %}
+            </button>
+
+            <!-- Download Button -->
+            <a href="{{ img.image.url }}" download class="absolute bottom-2 right-2 bg-indigo-600 text-white px-2 py-1 rounded-md text-sm hover:bg-indigo-700">Download</a>
+
+            <!-- Share Button -->
+            <button onclick="navigator.share({title: 'AI Generated Image', url: '{{ img.image.url }}'})" class="absolute bottom-2 left-2 bg-green-600 text-white px-2 py-1 rounded-md text-sm hover:bg-green-700">Share</button>
+
+            <p class="text-xs text-gray-600 mt-2">{{ img.prompt|truncatechars:30 }}</p>
+        </div>
+        {% empty %}
+        <p class="col-span-4 text-center text-gray-500">No images generated yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+const form = document.getElementById("generateForm");
+const loader = document.getElementById("loader");
+const progressBar = document.getElementById("progressBar");
+const percentText = document.getElementById("percentText");
+const promptInput = document.getElementById("promptInput");
+const formatSelect = document.getElementById("formatSelect");
+const generatedImageContainer = document.getElementById("generatedImageContainer");
+const gallery = document.getElementById("gallery");
+const cancelBtn = document.getElementById("cancelBtn");
+
+let currentTaskId = null;
+let progressInterval = null;
+
+// Reset UI state
+function resetProgressUI() {
+    loader.classList.add("hidden");
+    cancelBtn.classList.add("hidden");
+    progressBar.style.width = "0%";
+    percentText.innerText = "0%";
+    generatedImageContainer.innerHTML = "";
+    promptInput.value = "";
+}
+
+// Start polling progress
+function startProgressPolling() {
+    if (progressInterval) clearInterval(progressInterval);
+    progressInterval = setInterval(async () => {
+        if (!currentTaskId) {
+            clearInterval(progressInterval);
+            return;
+        }
+        try {
+            const res = await fetch("{% url 'get_progress' %}?task_id=" + currentTaskId);
+            const progressData = await res.json();
+            let progress = progressData.progress;
+            progressBar.style.width = progress + "%";
+            percentText.innerText = progress + "%";
+            if (progress >= 100) {
+                clearInterval(progressInterval);
+                currentTaskId = null;
+                cancelBtn.classList.add("hidden");
+                await refreshGalleryAndImage();
+                resetProgressUI();
+            }
+        } catch (error) {
+            clearInterval(progressInterval);
+            resetProgressUI();
+            alert("Error while fetching progress.");
+        }
+    }, 500);
+}
+
+// Refresh gallery and show generated image
+async function refreshGalleryAndImage() {
+    try {
+        const res = await fetch(window.location.href);
+        const html = await res.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+        const newGallery = doc.getElementById("gallery");
+        gallery.innerHTML = newGallery.innerHTML;
+
+        // Show latest image
+        const latestImage = gallery.querySelector("img");
+        if (latestImage) {
+            const imgClone = latestImage.cloneNode(true);
+            generatedImageContainer.appendChild(imgClone);
+        }
+    } catch (error) {
+        // Quietly fail if gallery refresh doesn't work
+    }
+}
+
+// Form submit handler
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const prompt = promptInput.value.trim();
+    if (!prompt) return;
+
+    loader.classList.remove("hidden");
+    progressBar.style.width = "0%";
+    percentText.innerText = "0%";
+    generatedImageContainer.innerHTML = "";
+
+    const formData = new FormData();
+    formData.append("prompt", prompt);
+    formData.append("format", formatSelect.value);
+
+    try {
+        const res = await fetch("{% url 'start_generation' user.id %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" },
+            body: formData
+        });
+        const data = await res.json();
+        currentTaskId = data.task_id;
+        cancelBtn.classList.remove("hidden");
+        startProgressPolling();
+    } catch (error) {
+        alert("Failed to start image generation.");
+        resetProgressUI();
+    }
+});
+
+// Cancel generation handler
+cancelBtn.addEventListener("click", async () => {
+    if (!currentTaskId) return;
+    cancelBtn.disabled = true;
+    if (progressInterval) clearInterval(progressInterval);
+    try {
+        const formData = new FormData();
+        formData.append("task_id", currentTaskId);
+        const res = await fetch("{% url 'cancel_generation' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" },
+            body: formData
+        });
+        const data = await res.json();
+        currentTaskId = null;
+        resetProgressUI();
+        alert(data.cancelled ? "Generation cancelled." : "Cancel failed, but progress reset.");
+    } catch (error) {
+        resetProgressUI();
+        alert("Cancellation error occurred. Progress reset.");
+    } finally {
+        cancelBtn.disabled = false;
+    }
+});
+
+// Toggle image favorite
+document.addEventListener("click", function(e){
+    if(e.target.classList.contains("favorite-btn")){
+        const btn = e.target;
+        const imgId = btn.dataset.imgId;
+        fetch("{% url 'toggle_favorite' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}", "Content-Type": "application/x-www-form-urlencoded" },
+            body: `img_id=${imgId}`
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.innerText = data.is_favorite ? "❤️" : "🤍";
+        });
+    }
+});
+
+</script>
+</body>
+</html>

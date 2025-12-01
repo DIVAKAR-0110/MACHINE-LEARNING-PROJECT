@@ -1,0 +1,68 @@
+# Ignore JetBrains IDE folder
+.idea/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.venv/
+
+# Django
+*.sqlite3
+*.sqlite
+db.sqlite3
+db.sqlite
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dataset and data folders
+ml_project/datasets/
+ml_project/media/
+ml_project/outputs/
+ml_project/profile_pics/
+ml_project/semantic_index/
+nlpapp/captures/
+nlpapp/outputs/
+nlpapp/videos/
+
+# Large model files and pretrained weights
+*.pt
+*.pth
+*.h5
+*.weights
+*.caffemodel
+*.pb
+*.tflite
+
+# Video and image files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.flv
+*.wmv
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.svg
+
+# OS files
+.DS_Store
+Thumbs.db
+.Spotlight-V100
+.Trashes
+
+# Local environment file
+.env
+.env.local

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DDL Chatbot - Main</title>
+<style>
+  body {
+    margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4ff;
+    color: #243665;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    padding: 1.3rem 1rem;
+    background: #1f51ff;
+    color: white;
+    font-size: 1.9rem;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 6px 10px 0 #26497c9c;
+    user-select: none;
+  }
+  main {
+    width: 100%;
+    max-width: 1100px;
+    padding: 1rem 1.4rem 2rem;
+    box-sizing: border-box;
+    flex: 1;
+  }
+  #banner {
+    background: linear-gradient(135deg, #5681e3 14%, #a5c2fa 85%);
+    border-radius: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    color: white;
+    padding: 2.2rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 22px rgba(28, 65, 144, 0.35);
+    justify-content: space-around;
+    gap: 1rem;
+  }
+  #banner img {
+    max-width: 320px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.23);
+  }
+  #banner .banner-text {
+    max-width: 460px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  #features {
+    display: flex;
+    gap: 1.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .feature-box {
+    flex: 1 1 320px;
+    border-radius: 12px;
+    padding: 1rem;
+    background: white;
+    box-shadow: 0 3px 15px rgba(10,40,85,0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #1e3a72;
+    text-align: center;
+  }
+  .feature-box img {
+    max-width: 70%;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    filter: drop-shadow(1px 2px 1px #9ec0f58a);
+  }
+  .feature-box h3 {
+    margin-bottom: .5rem;
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  .snap-effect {
+    color: #3a64db;
+    font-weight: 700;
+    font-size: 1.23rem;
+    transition: transform 0.16s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .snap-effect:hover {
+    color: #1a37a3;
+    transform: scale(1.09) rotate(5deg);
+  }
+  footer {
+    width: 100%;
+    text-align: center;
+    padding: 1rem 0.4rem;
+    color: #687198;
+    font-size: 0.9rem;
+    user-select: none;
+  }
+  @media (max-width: 700px) {
+    #banner {
+      flex-direction: column;
+      align-items: center;
+      padding: 1.8rem 1.2rem;
+    }
+    #banner .banner-text {
+      max-width: 85vw;
+      font-size: 1.18rem;
+    }
+    #features {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+  .btn-get-started {
+  display: inline-block;
+  margin-top: 1.6rem;
+  padding: 12px 28px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 32px;
+  background: white;
+  color: #1f51ff;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgb(31 81 255 / 0.3);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  user-select: none;
+}
+.btn-get-started:hover,
+.btn-get-started:focus {
+  background: #1f51ff;
+  color: white;
+  outline: none;
+}
+
+</style>
+</head>
+<body>
+  <header>DDL Chatbot - Your AI Assistant</header>
+  <main>
+    <section id="banner">
+  <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80" alt="AI Illustration" />
+  <div class="banner-text">
+    <h2>Discover the Power of AI Chat, Image Generation & Recognition</h2>
+    <p>Experience seamless chat conversations, smart image generation, accurate image recognition, and fun snap effects. Your next generation AI assistant starts here!</p>
+    <a href="{% url 'ruf_view' %}" class="btn-get-started" aria-label="Get started with DDL Chatbot">Get Started!</a>
+  </div>
+</section>
+
+    <section id="features">
+      <div class="feature-box" id="chat-feature">
+        <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&q=80" alt="Chat Illustration"/>
+        <h3>Interactive Chat</h3>
+        <p>Engage in natural conversations fueled by advanced NLP models powered by GPT-2 and semantic search.</p>
+      </div>
+      <div class="feature-box" id="img-gen-feature">
+        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80" alt="Image Generation Illustration"/>
+        <h3>Image Generation</h3>
+        <p>Generate AI-crafted images from your imagination or textual descriptions.</p>
+      </div>
+      <div class="feature-box" id="img-recog-feature">
+        <img src="https://images.unsplash.com/photo-1505344597882-c3f531b0d49c?auto=format&fit=crop&w=500&q=80" alt="Image Recognition Illustration"/>
+        <h3>Image Recognition</h3>
+        <p>Identify objects, scenes, and more through state-of-the-art image recognition technologies.</p>
+      </div>
+
+      <div class="feature-box" id="snap-effects-feature">
+        <div class="snap-effect" tabindex="0" role="button" aria-pressed="false">🔮 Snap Effect</div>
+        <h3>Fun Snap Effects</h3>
+        <p>Add an interactive snap effect to your media and messages with a touch of magic.</p>
+      </div>
+    </section>
+  </main>
+  <footer>© 2025 DDL Chatbot. All rights reserved.</footer>
+
+<script>
+  // Simple snap effect toggling example
+  const snap = document.querySelector('.snap-effect');
+  snap.addEventListener('click', () => {
+    let pressed = snap.getAttribute('aria-pressed') === 'true';
+    snap.setAttribute('aria-pressed', !pressed);
+    snap.style.transform = !pressed ? 'scale(1.15) rotate(12deg)' : 'none';
+    snap.style.color = !pressed ? '#1a37a3' : '#3a64db';
+  });
+</script>
+</body>
+</html>
