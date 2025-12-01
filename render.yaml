@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ml-django-app
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt && python ml_project/manage.py migrate && python ml_project/manage.py collectstatic --noinput
+    startCommand: gunicorn ml_project.ml_project.wsgi --log-file -
+    envVars:
+      - key: DEBUG
+        value: false
+      - key: PYTHON_VERSION
+        value: 3.11
+databases:
+  - name: ml-postgres-db
+    databaseName: mldb
+    user: mldbuser
+    region: oregon
+    plan: free
