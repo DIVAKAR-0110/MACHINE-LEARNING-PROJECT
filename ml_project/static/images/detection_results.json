@@ -1,0 +1,64 @@
+{
+  "timestamp": "2025-10-15T14:23:11.207161",
+  "image": "static/images/ce94052e-29cd-49ac-9d42-4faa14e9bb64_Object-Detection-1024x610.jpg",
+  "environment_avg_color": "RGB(203, 209, 218)",
+  "environment_description": "This image shows a scene containing 4 objects, primarily 2 persons, 2 umbrellas. The most prominent object is 'person', appearing 2 times. The overall color tone of the environment is RGB(203, 209, 218), suggesting the lighting and background conditions.",
+  "objects": [
+    {
+      "label": "person",
+      "count": 2,
+      "color": "RGB(122, 134, 160)"
+    },
+    {
+      "label": "umbrella",
+      "count": 2,
+      "color": "RGB(157, 179, 235)"
+    }
+  ],
+  "detections": [
+    {
+      "label": "person",
+      "confidence": 0.7222191095352173,
+      "bbox": [
+        356,
+        213,
+        434,
+        397
+      ],
+      "color": "RGB(128, 135, 148)"
+    },
+    {
+      "label": "person",
+      "confidence": 0.7086745500564575,
+      "bbox": [
+        203,
+        235,
+        275,
+        410
+      ],
+      "color": "RGB(122, 134, 160)"
+    },
+    {
+      "label": "umbrella",
+      "confidence": 0.6570459604263306,
+      "bbox": [
+        74,
+        143,
+        179,
+        308
+      ],
+      "color": "RGB(157, 175, 218)"
+    },
+    {
+      "label": "umbrella",
+      "confidence": 0.5534441471099854,
+      "bbox": [
+        334,
+        138,
+        462,
+        214
+      ],
+      "color": "RGB(157, 179, 235)"
+    }
+  ]
+}

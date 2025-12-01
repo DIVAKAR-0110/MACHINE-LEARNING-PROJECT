@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DDL Chatbot</title>
+<!-- Font Awesome CDN for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<style>
+  body {
+    margin: 0;
+    background: #f8faff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+  #chat-container {
+    background: #fff;
+    width: 100%;
+    min-height: 100vh;
+    max-width: 1000px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 3px 32px 0 rgba(80,130,255,0.12);
+    border-radius: 16px;
+    position: relative;
+  }
+  header {
+    background: #2096f3;
+    color: #fff;
+    padding: 1rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 16px 16px 0 0;
+  }
+  #burger-icon {
+    font-size: 1.75rem;
+    cursor: pointer;
+    margin-right: 8px;
+  }
+  #side-menu {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 220px;
+    background: #f3f5fa;
+    box-shadow: 2px 0 16px #e8ecef90;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.20s;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.5rem;
+  }
+  #side-menu.open { transform: translateX(0); }
+  #close-menu {
+    font-size: 1.4rem;
+    color: #f87171;
+    align-self: flex-end;
+    margin-bottom: 2rem;
+    cursor: pointer;
+  }
+  #side-menu a {
+    color: #227ef6;
+    margin: 1rem 0;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 0.4rem 0.5rem;
+    transition: background .15s;
+  }
+  #side-menu a:hover { background: #e9f2ff; }
+
+  #chatbox-section {
+  display: flex;
+  flex-direction: column;
+  width: 1650px;
+  padding: 1.2rem;
+  background: #f8faff;
+  box-sizing: border-box;
+  height: calc(100vh - 80px);
+}
+
+
+  #chatbox {
+    flex: 1;
+    width:620px;
+    overflow-y: auto;
+    padding-right: 6px; /* for scrollbar spacing */
+    scrollbar-width: thin;
+    scrollbar-color: #2096f3 #dbeeff;
+  }
+  #chatbox::-webkit-scrollbar {
+    width: 8px;
+  }
+  #chatbox::-webkit-scrollbar-track {
+    background: #dbeeff;
+    border-radius: 4px;
+  }
+  #chatbox::-webkit-scrollbar-thumb {
+    background-color: #2096f3;
+    border-radius: 4px;
+  }
+  .message-block { margin-bottom: 22px; position: relative;}
+  .message {
+    max-width: 80%;
+    word-break: break-word;
+    font-size: 1.08rem;
+    padding: 13px 17px;
+    background: #e8f2fd;
+    border-radius: 18px;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fadeInUp 0.35s forwards;
+  }
+  @keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .message.user {
+    margin-left: auto;
+    background: linear-gradient(90deg, #74cffa 20%, #42a5f5 90%);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    text-align: right;
+  }
+  .message.bot {
+    background: #e8f2fd;
+    color: #134082;
+    border-bottom-left-radius: 4px;
+    text-align: left;
+    margin-right: auto;
+  }
+  .option-bar {
+    display: flex;
+    gap: 16px;
+    margin: 6px 0 0 4px;
+    font-size: 1rem;
+  }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: #167cdf;
+    font-size: 1.09rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background .15s, color .18s;
+    gap: 5px;
+  }
+  .option-btn:hover { background: #e5f2ff; color: #0056b3;}
+  .edit-input {
+    width: 95%;
+    font-size: 1rem;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 1px solid #b8eaff;
+    margin-top: 2px;
+    background: #fafdff;
+    color: #1e4e8a;
+  }
+  #wiki-info {
+    display: block;
+    width: 100%;
+    background: #f6fbff;
+    color: #386999;
+    font-size: 0.98rem;
+    border-top: 1px solid #e0e4ea;
+    min-height: 54px;
+    padding: 1rem;
+    box-sizing: border-box;
+    line-height: 1.55;
+    margin-top: 1px;
+  }
+  #input-area {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: #f3f5fa;
+    border-top: 1px solid #e0e4ea;
+    gap: 10px;
+  }
+  #userInput {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 1rem;
+    border-radius: 26px;
+    border: 1px solid #cae1ff;
+    background: #fffefe;
+    color: #27476a;
+    box-shadow: 0 1px 2px #e9e5ef0d;
+    transition: box-shadow 0.18s;
+  }
+  #userInput:focus {
+    box-shadow: 0 0 8px 2px #98d9fb55;
+    background: #fafdfe;
+    border-color: #4eb9fb;
+  }
+  #voice-toggle {
+    cursor: pointer;
+    font-size: 1.17rem;
+    user-select: none;
+    color: #147be2;
+    background: #e1f3ff;
+    border-radius: 50%;
+    padding: 8px;
+    transition: background 0.13s;
+  }
+  #voice-toggle:hover { background: #d6eefe; opacity: 0.90; }
+  button#sendBtn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: #2096f3;
+    color: #fff;
+    cursor: pointer;
+    font-size: 1.34rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px #72c9ef24;
+    transition: background .14s;
+  }
+  button#sendBtn:hover { background: #126bd3;}
+  button#sendBtn:disabled {
+    background: #b7e0fc;
+    color: #d6e1ee;
+    cursor: not-allowed;
+  }
+  #external-resources {
+    width: 390px;
+    background: #000000;
+    margin-left: 12px;
+    border-radius: 16px;
+    box-shadow: 0 3px 32px 0 rgba(80,130,255,0.12);
+    padding: 1rem 1.2rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+  }
+  #external-resources h2 {
+    color: #2096f3;
+    font-weight: 700;
+    margin: 0 0 14px 0;
+  }
+  #google-links, #youtube-links {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .icon-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1558a6;
+    text-decoration: none;
+    font-size: 1rem;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #f5fafe;
+    transition: background 0.18s ease, color 0.22s ease;
+  }
+  .icon-link:hover {
+    background: #e1edff;
+    color: #0081fa;
+  }
+  .icon-link .fa-google {
+    color: #ea4335;
+    font-size: 1.4em;
+  }
+  .icon-link .fa-youtube {
+    color: #f31313;
+    font-size: 1.4em;
+  }
+  /* Loading animation */
+  .loading-indicator {
+    font-size: 0.9rem;
+    margin-top: 6px;
+    color: #999;
+    font-style: italic;
+    opacity: 0.8;
+  }
+  /* Responsive */
+  @media (max-width: 1150px) {
+    body {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    #chat-container, #external-resources {
+      max-width: 100vw;
+      width: 100%;
+      border-radius: 0;
+      min-height: auto;
+    }
+    #external-resources {
+      margin-left: 0;
+      margin-top: 14px;
+      min-height: 200px;
+      padding: 0.8rem 1rem;
+    }
+  }
+
+</style>
+</head>
+<body>
+  <div id="chat-container">
+    <header>
+      <span id="burger-icon" class="fa fa-bars" title="Menu"></span>
+      <span style="flex:1;text-align:center;">Chatbot Interface</span>
+    </header>
+    <nav id="side-menu">
+      <span id="close-menu" class="fa fa-times"></span>
+      <a class="icon-link" href="#"><i class="fa fa-edit"></i> New Chat</a>
+      <a class="icon-link" href="{% url 'image_generator' userid %}"><i class="fa fa-image"></i> Generate image</a>
+      <a class="icon-link" href="{% url 'image_analyze' %}"><i class="fa fa-edit"></i> Analysis a Image</a>
+      <a class="icon-link" href="#"><i class="fa fa-video"></i>Emotion Detection</a>
+      <a class="icon-link" href="#"><i class="fa-solid fa-puzzle-piece"></i>Others</a>
+      <a class="icon-link" href="{% url 'profile_view' userid %}"><i class="fa fa-cog"></i> Settings</a>
+    </nav>
+    <div id="main-content" style="display:flex; flex:1; overflow:hidden;">
+      <div id="chatbox-section">
+        <div id="chatbox"></div>
+        <div id="wiki-info"></div>
+        <form id="chat-form" autocomplete="off">
+          {% csrf_token %}
+          <div id="input-area">
+            <input type="text" id="userInput" placeholder="Type your message..." required autocomplete="off" />
+            <span id="voice-toggle" title="Voice input"><i class="fa fa-microphone"></i></span>
+            <button type="submit" id="sendBtn"><i class="fa fa-paper-plane"></i></button>
+          </div>
+        </form>
+      </div>
+      <div id="external-resources">
+        <h2>External Resources</h2>
+        <div id="google-links"></div>
+        <div id="youtube-links"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Hamburger menu and voice recognition logic
+  const burger = document.getElementById('burger-icon');
+  const sideMenu = document.getElementById('side-menu');
+  const closeMenu = document.getElementById('close-menu');
+  burger.onclick = () => sideMenu.classList.add('open');
+  closeMenu.onclick = () => sideMenu.classList.remove('open');
+  document.addEventListener('click', (e) => {
+    if (sideMenu.classList.contains('open') && !sideMenu.contains(e.target) && e.target !== burger) {
+      sideMenu.classList.remove('open');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') sideMenu.classList.remove('open');
+  });
+
+  const voiceToggle = document.getElementById('voice-toggle');
+  const userInput = document.getElementById('userInput');
+  let recognition, listening = false;
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.onresult = (event) => {
+      const speechResult = event.results[0][0].transcript;
+      userInput.value = speechResult;
+      sendMessage(speechResult);
+    };
+    recognition.onend = () => {
+      listening = false;
+      voiceToggle.innerHTML = `<i class="fa fa-microphone"></i>`;
+    };
+  } else {
+    voiceToggle.style.display = "none";
+  }
+  voiceToggle.onclick = () => {
+    if (!recognition) return;
+    if (listening) {
+      recognition.stop();
+      listening = false;
+      voiceToggle.innerHTML = `<i class="fa fa-microphone"></i>`;
+    } else {
+      recognition.start();
+      listening = true;
+      voiceToggle.innerHTML = `<i class="fa fa-stop"></i>`;
+    }
+  };
+
+  // Speak (manual button only)
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Google and YouTube link creators (Font Awesome)
+  function displayGoogleLinks(googleResults) {
+    if (!googleResults?.length) return;
+    const gc = document.getElementById('google-links');
+    gc.innerHTML = '';
+    googleResults.forEach(res => {
+      const a = document.createElement('a');
+      a.href = res.link || res.url; a.target = '_blank'; a.className = 'icon-link';
+      a.title = res.title;
+      a.innerHTML = `<i class="fa-brands fa-google"></i><span>${res.title.length > 24 ? res.title.slice(0, 22) + '...' : res.title}</span>`;
+      gc.appendChild(a);
+    });
+  }
+  function displayYoutubeLinks(youtubeResults) {
+    if (!youtubeResults?.length) return;
+    const yc = document.getElementById('youtube-links');
+    yc.innerHTML = '';
+    youtubeResults.forEach(res => {
+      const a = document.createElement('a');
+      a.href = res.url; a.target = '_blank'; a.className = 'icon-link';
+      a.title = res.title;
+      a.innerHTML = `<i class="fa-brands fa-youtube"></i><span>${res.title.length > 24 ? res.title.slice(0, 22) + '...' : res.title}</span>`;
+      yc.appendChild(a);
+    });
+  }
+
+  // Chat box & options
+  const chatbox = document.getElementById('chatbox');
+  let loadingIndicator = null;
+
+  function appendMessage(sender, message, allowOptions = false) {
+    const block = document.createElement('div');
+    block.className = 'message-block';
+    const msgEl = document.createElement('div');
+    msgEl.className = 'message ' + (sender === 'You' ? 'user' : 'bot');
+    msgEl.textContent = `${sender}: ${message}`;
+    block.appendChild(msgEl);
+    if (allowOptions && sender !== "You") {
+      block.appendChild(createOptionBar(message, block));
+    }
+    chatbox.appendChild(block);
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  function createOptionBar(botText, messageBlock) {
+    const optionBar = document.createElement('div');
+    optionBar.className = 'option-bar';
+    // Speaker button
+    const speakerBtn = document.createElement('button');
+    speakerBtn.className = 'option-btn';
+    speakerBtn.innerHTML = `<i class="fa fa-volume-up"></i> Speaker`;
+    speakerBtn.onclick = () => speak(botText);
+    // Copy button
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'option-btn';
+    copyBtn.innerHTML = `<i class="fa fa-copy"></i> Copy`;
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(botText);
+      copyBtn.innerHTML = `<i class="fa fa-check"></i> Copied!`;
+      setTimeout(() => copyBtn.innerHTML = `<i class="fa fa-copy"></i> Copy`, 1300);
+    };
+    // Edit button
+    const editBtn = document.createElement('button');
+    editBtn.className = 'option-btn';
+    editBtn.innerHTML = `<i class="fa fa-edit"></i> Edit`;
+    editBtn.onclick = () => {
+      if (optionBar.querySelector('.edit-input')) return;
+      editBtn.classList.add('editing');
+      const editInput = document.createElement('input');
+      editInput.type = 'text';
+      editInput.className = 'edit-input';
+      editInput.value = botText;
+      optionBar.appendChild(editInput);
+      editInput.focus();
+      editInput.onblur = () => {
+        let p = messageBlock.querySelector('.message.bot');
+        if (editInput.value.trim()) p.textContent = `Bot: ${editInput.value}`;
+        optionBar.removeChild(editInput);
+        editBtn.classList.remove('editing');
+      };
+      editInput.onkeydown = (e) => { if (e.key === 'Enter') editInput.blur(); };
+    };
+    optionBar.appendChild(speakerBtn);
+    optionBar.appendChild(copyBtn);
+    return optionBar;
+  }
+
+  function setWiki(content) {
+    document.getElementById('wiki-info').textContent = content || "";
+  }
+
+  function showLoading() {
+    if (!loadingIndicator) {
+      loadingIndicator = document.createElement('div');
+      loadingIndicator.className = 'message-block';
+      loadingIndicator.style.opacity = '0.5';
+      loadingIndicator.style.fontStyle = 'italic';
+      loadingIndicator.style.color = '#777';
+      loadingIndicator.textContent = 'Waiting for response...';
+      chatbox.appendChild(loadingIndicator);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+  }
+  function hideLoading() {
+    if (loadingIndicator) {
+      chatbox.removeChild(loadingIndicator);
+      loadingIndicator = null;
+    }
+  }
+
+  async function sendMessage(message) {
+    const msg = message ?? userInput.value.trim();
+    if (!msg) return;
+    appendMessage('You', msg, false);
+    userInput.value = '';
+    document.getElementById('google-links').innerHTML = '';
+    document.getElementById('youtube-links').innerHTML = '';
+    setWiki("");
+    showLoading();
+    document.getElementById('sendBtn').disabled = true;
+    try {
+      const csrftoken = getCookie('csrftoken');
+
+const res = await fetch('/api/chat/', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRFToken': csrftoken
+  },
+  body: JSON.stringify({ message: msg }),
+  credentials: 'same-origin'
+});
+
+      const data = await res.json();
+      hideLoading();
+      if (!res.ok) {
+        appendMessage('Bot', data.error || 'Bot error', true);
+      } else {
+        appendMessage('Bot', data.reply, true);
+        if(data.google_results) displayGoogleLinks(data.google_results);
+        if(data.youtube_results) displayYoutubeLinks(data.youtube_results);
+        setWiki(data.wiki_summary);
+      }
+    } catch(e) {
+      hideLoading();
+      appendMessage('Bot', 'Server error', true);
+    }
+    document.getElementById('sendBtn').disabled = false;
+  }
+
+  document.getElementById('chat-form').onsubmit = (e) => {
+    e.preventDefault();
+    sendMessage();
+  };
+  userInput.onkeydown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+      cookie = cookie.trim();
+      if (cookie.startsWith(name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+
+</script>
+</body>
+</html>

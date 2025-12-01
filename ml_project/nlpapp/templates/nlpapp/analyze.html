@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Image Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(120deg,#f6d365 0%, #fda085 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #fff;
+            box-shadow: 0 5px 20px rgba(52,60,60,0.08);
+        }
+        .upload-section {
+            background: rgba(255,255,255,0.85);
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(52, 60, 60, 0.11);
+            margin-top: 40px;
+        }
+        .result-card {
+            margin-top: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 0 28px #fda08550;
+            background: linear-gradient(135deg, #fff 80%, #fda0851a 100%);
+            animation: fadeIn 1s ease;
+        }
+        .img-preview {
+            max-width: 300px;
+            border-radius: 16px;
+            box-shadow: 0 0 16px #fcc7b5;
+            transition: transform 0.2s;
+        }
+        .img-preview:hover {
+            transform: scale(1.04);
+        }
+        .object-list {
+            font-size: 1.15rem;
+            margin-top: 1.2rem;
+        }
+        .object-list li {
+            padding-bottom:8px;
+            list-style-type: none;
+        }
+        .object-list span {
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+        .env-desc {
+            font-style: italic;
+            color: #885a35;
+            margin-top: 1rem;
+            background: #f6d36520;
+            border-radius: 8px;
+            padding: 10px 16px;
+        }
+        .btn-custom {
+            background: linear-gradient(120deg, #fda085, #f6d365 100%);
+            color: #fff;
+            border:none;
+            font-weight: 500;
+            box-shadow: 0 4px 16px #fcc7b570;
+            transition: background 0.2s;
+        }
+        .btn-custom:hover {
+            background: linear-gradient(120deg, #f6d365, #fda085 100%);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(40px);}
+            to   { opacity: 1; transform: translateY(0);}
+        }
+        .footer {
+            background: transparent;
+            color: #944f16;
+            font-size: 1.07rem;
+            font-family: 'Segoe UI',sans-serif;
+            margin-top:60px;
+            text-align:center;
+            opacity:0.78;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-light mb-4 shadow-sm">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1 fs-3"><i class="fa-solid fa-image fa-lg me-1"></i> Image Analyzer</span>
+        <a href="#" onclick="window.history.back()" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    </div>
+</nav>
+
+<div class="container upload-section py-5 px-4 mx-auto col-lg-8 col-md-9">
+    <form method="post" enctype="multipart/form-data" class="mb-5">
+        {% csrf_token %}
+        <div class="input-group mb-4">
+            <input type="file" name="image" class="form-control fs-5" required>
+            <button class="btn btn-custom fs-5" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Analyze</button>
+        </div>
+        <span class="text-muted d-block ms-2" style="font-size:0.94rem;"><i class="fa-regular fa-lightbulb fa-xs"></i> Upload any image to discover detected objects and its environment!</span>
+        <div id="preview-container" class="mt-3" style="text-align:center;">
+        <img id="preview-image" src="#" alt="Image preview" style="display:none; max-width:340px; border-radius:14px; box-shadow:0 0 14px #fcc7b5;">
+    </div>
+    </form>
+
+    {% if image_url %}
+    <div class="result-card card p-4 mt-3 shadow">
+        <div class="card-body">
+            <h3 class="card-title gradient-text mb-3">
+                <i class="fa-solid fa-chart-area me-1 text-warning"></i> Analysis Result
+            </h3>
+            <center>
+                <img src="{{ image_url }}" alt="Uploaded Image" class="img-preview">
+
+
+
+
+            </center>
+            <div class="object-list">
+                <strong class="text-success"><i class="fa-solid fa-bullseye"></i> Detected Objects:</strong>
+                <ul>
+                    {% for obj in results.objects %}
+                    <li>
+                        <i class="fa-solid fa-check text-info"></i>
+                        <span style="color: #fd685a;">{{ obj.count }} ×</span>
+                        <span class="text-primary">{{ obj.label }}</span>
+                        <span class="text-muted">(Color: {{ obj.color }})</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="env-desc mt-4">
+                <strong><i class="fa-solid fa-paint-brush"></i> Environment:</strong>
+                {{ results.environment_description }}
+            </div>
+            <div class="mt-4">
+                <span class="badge bg-warning-subtle text-warning fw-bold px-3 py-2 me-2">
+                    <i class="fa-solid fa-cube"></i> Total detected: {{ results.objects|length }}
+                </span>
+                <span class="badge bg-info-subtle text-info fw-bold px-3 py-2">
+                    <i class="fa-solid fa-droplet"></i> Average color: {{ results.environment_avg_color }}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% elif error %}
+    <div class="alert alert-danger mt-4 shadow-sm">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+    </div>
+    {% endif %}
+</div>
+<div class="footer">
+    <span>
+        Made with <i class="fa-solid fa-heart text-danger"></i> &amp; <i class="fa-solid fa-brain"></i> by Image Analyzer · Powered by YOLOv8 &amp; Django
+    </span>
+</div>
+<script>
+document.querySelector('input[type="file"][name="image"]').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('preview-image');
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            preview.src = event.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = '#';
+        preview.style.display = 'none';
+    }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js"></script>
+</body>
+</html>

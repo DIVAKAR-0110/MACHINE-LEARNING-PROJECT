@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signup - DDL Chatbot</title>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #74cffa, #2096f3);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex; justify-content: center; align-items: center; height: 100vh; padding: 10px;
+    }
+    .signup-container { background: white; border-radius: 16px; padding: 2rem 3rem; max-width: 425px; width: 100%;
+      box-shadow: 0 8px 28px rgba(32, 108, 243, 0.3); text-align: center; position: relative; }
+    .signup-container h2 { margin: 0 0 1.25rem 0; font-weight: 700; color: #2072e1; font-size: 1.8rem; }
+    .input-row { display: flex; align-items: center; gap: 0.5rem; }
+    form { display: flex; flex-direction: column; gap: 1rem; position: relative; }
+    input[type="text"], input[type="password"], input[type="email"] {
+      border: 2px solid #cde1ff; border-radius: 20px; padding: 12px 48px 12px 18px; font-size: 1rem;
+      width: 100%; transition: border-color 0.3s ease; outline: none; box-sizing: border-box;
+    }
+    input[type="file"] { padding: 1px; }
+    input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus {
+      border-color: #2072e1; box-shadow: 0 0 12px #7bb7ff7a;
+    }
+    button { background: #2072e1; border: none; padding: 14px; border-radius: 24px; color: white; cursor: pointer;
+      font-weight: 600; font-size: 1.15rem; transition: background 0.3s ease; width: 100%; box-sizing: border-box; }
+    button:hover { background: #155dbb; }
+    .message { padding: 0.8rem; border-radius: 14px; margin-top: 8px; font-size: 0.95rem; color: #d43131;
+      background: #fdeaea; display: none; text-align: left; }
+    .login-link { margin-top: 1.1rem; font-size: 0.92rem; color: #2072e1; text-decoration: none; font-weight: 600;
+      cursor: pointer; display: inline-block; }
+    .login-link:hover { color: #155dbb;}
+    .password-container { position: relative; }
+    .toggle-password { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer;
+      font-size: 1.25rem; color: #888; user-select: none;}
+    .toggle-password:hover { color: #2072e1;}
+    @media (max-width: 480px) { .signup-container { padding: 1.3rem 1rem; max-width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="signup-container">
+    <h2>Create Your Account</h2>
+    <form method="post" enctype="multipart/form-data" id="signupForm" action="{% url 'signup_view' %}"  >
+      {% csrf_token %}
+      <input id="username" name="username" type="text" placeholder="Username" autocomplete="username"
+        required minlength="3" maxlength="30" value="{{ username|default:'' }}">
+      <input id="email" name="email" type="email" placeholder="Email address" autocomplete="email"
+        required value="{{ email|default:'' }}">
+      <div class="password-container">
+        <input id="password1" name="password1" type="password" placeholder="Password"
+          autocomplete="new-password" required minlength="6" />
+        <span class="toggle-password" id="togglePassword1" title="Show/Hide Password">&#128065;</span>
+      </div>
+      <div class="password-container">
+        <input id="password2" name="password2" type="password" placeholder="Confirm Password"
+          autocomplete="new-password" required minlength="6" />
+        <span class="toggle-password" id="togglePassword2" title="Show/Hide Password">&#128065;</span>
+      </div>
+      <div class="input-row">
+        <label for="profile_pic">Profile Pic:</label>
+        <input type="file" id="profile_pic" name="profile_pic" accept="image/*" />
+      </div>
+      <button type="submit">Sign Up</button>
+      <div class="message" id="errorMsg">{% if errors %}{{ errors|join:", " }}{% endif %}</div>
+    </form>
+    <a href="{% url 'login_view' %}" class="login-link">Already have an account? Login</a>
+  </div>
+  <script>
+    function togglePasswordVisibility(toggleId, inputId) {
+      const toggle = document.getElementById(toggleId);
+      const input = document.getElementById(inputId);
+      toggle.addEventListener('click', () => {
+        const type = input.type === 'password' ? 'text' : 'password';
+        input.type = type;
+        toggle.textContent = type === 'password' ? '\u{1F441}' : '\u{1F576}';
+      });
+    }
+    togglePasswordVisibility('togglePassword1', 'password1');
+    togglePasswordVisibility('togglePassword2', 'password2');
+    // Optional frontend validation
+    const form = document.getElementById('signupForm');
+    const errorMsg = document.getElementById('errorMsg');
+    form.addEventListener('submit', e => {
+      errorMsg.style.display = 'none'; errorMsg.textContent = '';
+      const u = form.username.value.trim();
+      const eMail = form.email.value.trim();
+      const p1 = form.password1.value;
+      const p2 = form.password2.value;
+      if (u.length < 3 || u.length > 30) { e.preventDefault(); errorMsg.textContent = "Username must be between 3 and 30 characters."; errorMsg.style.display = 'block'; return; }
+      if (!eMail.match(/^\S+@\S+\.\S+$/)) { e.preventDefault(); errorMsg.textContent = "Please enter a valid email address."; errorMsg.style.display = 'block'; return; }
+      if (p1.length < 6) { e.preventDefault(); errorMsg.textContent = "Password must be at least 6 characters."; errorMsg.style.display = 'block'; return; }
+      if (p1 !== p2) { e.preventDefault(); errorMsg.textContent = "Passwords do not match."; errorMsg.style.display = 'block'; return; }
+    });
+  </script>
+</body>
+</html>
