@@ -1,1 +1,1 @@
-web: gunicorn ml_project.ml_project.wsgi --log-file -
+web: cd ml_project && gunicorn ml_project.wsgi --log-file -
